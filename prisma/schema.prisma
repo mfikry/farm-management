@@ -1,0 +1,120 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Kandang {
+    id         Int      @id @default(autoincrement())
+    nama       String
+    kapasitas  Int
+    jumlahAyam Int
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    produksiTelur ProduksiTelur[]
+    pakanUsage    PakanUsage[]
+    obatUsage     ObatUsage[]
+
+    @@map("kandang")
+}
+
+model ProduksiTelur {
+    id        Int      @id @default(autoincrement())
+    kandangId Int
+    tanggal   DateTime
+    jumlah    Int
+    berat     Float?
+    kualitas  String? // A, B, C, Reject
+    createdAt DateTime @default(now())
+
+    kandang Kandang @relation(fields: [kandangId], references: [id])
+
+    @@map("produksi_telur")
+}
+
+model Pakan {
+    id        Int      @id @default(autoincrement())
+    nama      String
+    jenis     String
+    harga     Float
+    stok      Float
+    satuan    String
+    createdAt DateTime @default(now())
+
+    usage PakanUsage[]
+
+    @@map("pakan")
+}
+
+model PakanUsage {
+    id        Int      @id @default(autoincrement())
+    kandangId Int
+    pakanId   Int
+    tanggal   DateTime
+    jumlah    Float
+    createdAt DateTime @default(now())
+
+    kandang Kandang @relation(fields: [kandangId], references: [id])
+    pakan   Pakan   @relation(fields: [pakanId], references: [id])
+
+    @@map("pakan_usage")
+}
+
+model ObatVaksin {
+    id        Int      @id @default(autoincrement())
+    nama      String
+    jenis     String // Obat/Vaksin
+    harga     Float
+    stok      Float
+    satuan    String
+    createdAt DateTime @default(now())
+
+    usage ObatUsage[]
+
+    @@map("obat_vaksin")
+}
+
+model ObatUsage {
+    id         Int      @id @default(autoincrement())
+    kandangId  Int
+    obatId     Int
+    tanggal    DateTime
+    jumlah     Float
+    keterangan String?
+    createdAt  DateTime @default(now())
+
+    kandang Kandang    @relation(fields: [kandangId], references: [id])
+    obat    ObatVaksin @relation(fields: [obatId], references: [id])
+
+    @@map("obat_usage")
+}
+
+model Penjualan {
+    id          Int      @id @default(autoincrement())
+    tanggal     DateTime
+    pembeli     String
+    jumlahTelur Int
+    hargaPerKg  Float
+    totalBerat  Float
+    totalHarga  Float
+    keterangan  String?
+    createdAt   DateTime @default(now())
+
+    @@map("penjualan")
+}
+
+model Transaksi {
+    id        Int      @id @default(autoincrement())
+    tanggal   DateTime
+    jenis     String // Pemasukan/Pengeluaran
+    kategori  String // Penjualan, Pakan, Obat, Gaji, dll
+    deskripsi String
+    jumlah    Float
+    createdAt DateTime @default(now())
+
+    @@map("transaksi")
+}
